@@ -26,7 +26,6 @@ function drawBeeswarm(data, { width = 900, height = 500, r = 4.5 } = {}) {
   // color by model
   // alphabetical, as before
   const models = Array.from(new Set(data.map((d) => d.model))).sort();
-  const dropdownModels = ["Select All", ...models];
 
   // one shade of green per model, spread across the gradient
   const color = d3.scaleOrdinal(
@@ -38,25 +37,26 @@ function drawBeeswarm(data, { width = 900, height = 500, r = 4.5 } = {}) {
   const filter = d3.select("#model-dropdown");
 
   filter.html(`
-    <button id="filter-btn">
-    ▼ Model: All
-    </button>
-    <div id="filter-menu" class="hidden"></div>
+    <button id="filter-btn" type="button">▼ Model: All</button>
+    <div id="filter-menu" class="hidden">
+      <div id="select-actions">
+        <button id="select-all" type="button">Select all</button>
+        <button id="deselect-all" type="button">Deselect all</button>
+      </div>
+      <div id="model-options"></div>
+    </div>
   `);
 
   const menu = d3.select("#filter-menu");
 
+  // every model starts checked
   menu
+    .select("#model-options")
     .selectAll("label")
-    .data(dropdownModels)
+    .data(models)
     .join("label")
     .attr("class", "option")
-    .html(
-      (d) => `
-      <input type="checkbox" value="${d}">
-      ${d}
-    `,
-    );
+    .html((d) => `<input type="checkbox" value="${d}" checked> ${d}`);
 
   d3.select("#filter-btn").on("click", () => {
     menu.classed("hidden", !menu.classed("hidden"));
@@ -118,8 +118,6 @@ function drawBeeswarm(data, { width = 900, height = 500, r = 4.5 } = {}) {
     .attr("r", r)
     .attr("fill", (d) => color(d.model));
 
-
-
   // 当前三个滑块的筛选范围，默认包含全部数据
   const ranges = {
     year: d3.extent(data, (d) => d.year),
@@ -129,17 +127,14 @@ function drawBeeswarm(data, { width = 900, height = 500, r = 4.5 } = {}) {
 
   // 一辆车必须同时满足全部筛选条件
   function matchesFilters(d, selectedModels, selectedTransmissions) {
-    const modelMatch =
-      selectedModels.length === 0 || selectedModels.includes(d.model);
+    // no models checked = no models highlighted
+    const modelMatch = selectedModels.includes(d.model);
 
-    const transmissionMatch =
-      selectedTransmissions.includes(d.transmission);
+    const transmissionMatch = selectedTransmissions.includes(d.transmission);
 
-    const yearMatch =
-      d.year >= ranges.year[0] && d.year <= ranges.year[1];
+    const yearMatch = d.year >= ranges.year[0] && d.year <= ranges.year[1];
 
-    const kmMatch =
-      d.km >= ranges.km[0] && d.km <= ranges.km[1];
+    const kmMatch = d.km >= ranges.km[0] && d.km <= ranges.km[1];
 
     const imperfectionsMatch =
       d.imperfections >= ranges.imperfections[0] &&
@@ -159,8 +154,7 @@ function drawBeeswarm(data, { width = 900, height = 500, r = 4.5 } = {}) {
     const selectedModels = menu
       .selectAll("input:checked")
       .nodes()
-      .map((d) => d.value)
-      .filter((d) => d !== "Select All");
+      .map((d) => d.value);
 
     const selectedTransmissions = d3
       .select("#transmission-filter")
@@ -168,12 +162,12 @@ function drawBeeswarm(data, { width = 900, height = 500, r = 4.5 } = {}) {
       .nodes()
       .map((d) => d.value);
 
-    const showAll = selectedModels.length === 0;
-
     const button = d3.select("#filter-btn");
 
-    if (showAll) {
+    if (selectedModels.length === models.length) {
       button.text("▼ Model: All");
+    } else if (selectedModels.length === 0) {
+      button.text("▼ Model: None");
     } else {
       button.text(`▼ Model (${selectedModels.length})`);
     }
@@ -182,54 +176,44 @@ function drawBeeswarm(data, { width = 900, height = 500, r = 4.5 } = {}) {
       .attr("fill", (d) =>
         matchesFilters(d, selectedModels, selectedTransmissions)
           ? color(d.model)
-          : "#dddddd"
+          : "#dddddd",
       )
       .attr("opacity", (d) =>
-        matchesFilters(d, selectedModels, selectedTransmissions)
-          ? 1
-          : 0.25
+        matchesFilters(d, selectedModels, selectedTransmissions) ? 1 : 0.25,
       );
-    
-    
   }
 
   d3.select("#transmission-filter")
     .selectAll("input")
     .on("change", updateModelHighlight);
 
-  menu.selectAll("input").on("change", function () {
-    if (this.value === "Select All") {
-      const checked = this.checked;
+  // model checkboxes only affect the models (sliders are left alone)
+  menu.selectAll("input").on("change", updateModelHighlight);
 
-      menu.selectAll("input").property("checked", checked);
-    } else {
-      const allModels = menu
-        .selectAll("input")
-        .nodes()
-        .filter((d) => d.value !== "Select All");
-
-      const checkedModels = allModels.filter((d) => d.checked);
-
-      menu
-        .select('input[value="Select All"]')
-        .property("checked", checkedModels.length === allModels.length);
-    }
-    
-    rangeResets.forEach((range) => range.reset());
-
+  // select all models (does not touch any other filter)
+  d3.select("#select-all").on("click", () => {
+    menu.selectAll("input").property("checked", true);
     updateModelHighlight();
   });
 
+  // deselect all models (does not touch any other filter)
+  d3.select("#deselect-all").on("click", () => {
+    menu.selectAll("input").property("checked", false);
+    updateModelHighlight();
+  });
+
+  // clear all: all models + both transmissions + sliders back to full range
   d3.select("#clear-filters").on("click", () => {
-    menu.selectAll("input").property("checked", false); // models back to "All"
+    menu.selectAll("input").property("checked", true); // all models on
     menu.classed("hidden", true); // close the dropdown
     d3.select("#transmission-filter")
       .selectAll("input")
       .property("checked", true); // both transmissions on
+    rangeResets.forEach((range) => range.reset()); // sliders back to full range
     updateModelHighlight(); // redraw dots + button label
   });
 
-  // 连接滑块：更新范围后，立即更新圆点颜色
+  // slider filter: after selecting the slider range, update the points color
   const rangeResets = [
     setupRange(document.querySelector("#year-filter"), (range) => {
       ranges.year = range;
@@ -303,28 +287,6 @@ function setupRange(el, onChange) {
     },
   };
 }
-
-// Prototype only logs the selected range. To filter the chart, keep the loaded
-// data in a variable and redraw with e.g. data.filter(d => d.km >= lo && d.km <= hi).
-
-// setupRange(document.querySelector("#year-filter"), ([lo, hi]) => {
-//   console.log("year range:", lo, hi);
-// });
-
-// setupRange(document.querySelector("#km-filter"), ([lo, hi]) => {
-//   console.log("km range:", lo, hi);
-// });
-
-// setupRange(document.querySelector("#imperfections-filter"), ([lo, hi]) => {
-//   console.log("imperfections range:", lo, hi);
-// });
-
-// reset all sliders
-
-
-document.querySelector("#clear-filters").addEventListener("click", () => {
-  rangeResets.forEach((r) => r.reset());
-});
 
 // clicking outside the dropdown menu closes it
 document.addEventListener("click", (event) => {

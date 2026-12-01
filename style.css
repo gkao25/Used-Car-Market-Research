@@ -291,8 +291,8 @@ figure {
 .dual-range input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   pointer-events: auto; /* only the thumb is grabbable */
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 0.7rem;
+  height: 0.7rem;
   border-radius: 50%;
   background: #2b2d42;
   cursor: pointer;
@@ -300,8 +300,8 @@ figure {
 
 .dual-range input[type="range"]::-moz-range-thumb {
   pointer-events: auto;
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 1rem;
+  height: 1rem;
   border: none;
   border-radius: 50%;
   background: #2b2d42;
@@ -310,4 +310,44 @@ figure {
 
 .clear-wrap {
   margin-left: auto;
+}
+
+#select-actions {
+  display: flex;
+  position: sticky; /* stays visible while scrolling the list */
+  top: 0;
+  background: #f5f5f5;
+  border-bottom: 1px solid #ccc;
+}
+
+#select-all,
+#deselect-all {
+  flex: 1;
+  padding: 8px 12px;
+  border: none;
+  background: none;
+  text-align: center;
+  cursor: pointer;
+}
+
+#select-all:hover,
+#deselect-all:hover {
+  background: #eaeaea;
+}
+
+#deselect-all {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-bottom: 1px solid #ccc;
+  background: #f5f5f5;
+  text-align: left;
+  cursor: pointer;
+  position: sticky;
+  top: 0;
+}
+
+#deselect-all:hover {
+  background: #eaeaea;
 }
