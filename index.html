@@ -167,20 +167,38 @@
 
       <section>
         <h2>Writeup</h2>
-        <h3>
-          What have you done so far?
-        </h3>
-
-        <p>
-          Up to this point we have cleaned our dataset to include the important factors that we believe, and our exploratory analysis showed, to be the most impacting to a car's resell value. That being manufacturing year, number of kilometers driven, and number of imperfections. We added transmission type (automatic vs manual) and a dropdown filter for models for user preference while shopping. We have also chosen to use a gradient to differentiate all the different models because the dataset initially had over 200 different models and we did not want to miss out on potential models that are outliers due to their trim level. Lastly, we incorporated a dual range slider so the user can change the min/max values of the variables. 
+        <p> 
+          The main goal with this project was to look into how changing certain values affect the used car's value. 
+          For instance if the user is shopping for a used car but they have their own limitations of acceptable km/miles 
+          driven they can change the slider to better understand what price they can expect to be paying.
         </p>
 
-        <h3>
-          What will be the most challenging of your project to design and why?
-        </h3>
+        <p>
+          The dataset came from Kaggle where the data was collected from Cars24, a popular online marketplace for used cars, 
+          in India. Although the data is from India, we believe the takeaways can be generalized to other countries.
+        </p>
 
         <p>
-          The most challenging part of our project to design was the visualization itself. It wasn't exactly clear how we wanted to visualize it or how to incorporate an interaction. We eventually settled on the beehive plot along with sliders to change min/max values along with a check box as our interaction. However, another problem arose when designing the color-palette of the graph. We knew we were going to highlight the points that fall within a range but we didn't know how to show that there were multiple models. Since there were over 200 different models we couldn't hard color code them or assign a set color-palette. Instead we chose to use a gradient to show the different models. 
+          Before performing exploratory analysis, the data needed to be cleaned. Benjamin cleaned the data by converting the 
+          price from rupees to USD and encoding categorical features (spare keys, transmission type, and fuel type). The exploratory 
+          data analysis and visualization was completed by Gloria, Lucia, and Neeraja. The visualizations created were heatmaps, boxplot, 
+          bar chart, and scatter plot.
+        </p>
+
+        <p>
+          We chose to primarily focus on number of kilometers driven, number of imperfections, manufacturing year, and transmission type. 
+          Initial exploratory analysis showed that manufacturing year had the strongest positive correlation with pricing (USD) and mileage (km) 
+          had the strongest negative correlation with pricing (USD). Manufacturing year was explored further with a box plot that showing the 
+          median price of cars with more recent manufacturing years having a higher price. Lastly, the dataset had over 200 models and we 
+          figured this could be valuable details for a user if they have a specific model in mind. To incorporate it into our visualization we
+           used a dropdown menu where you can select/unselect multiple models for comparison.
+        </p>
+
+        <p>
+          Some key takeaways to focus on are that manual cars are very popular in India's used car market, which is shown by the checkboxes. 
+          It also appears that automatic transmission cars drive the price up. Futhermore, when inspecting number of kilometers driven and 
+          number of imperfections they both drive the price of the vehicle down shown by the points fading out on the right side of the visualization. 
+          Lastly, as expected manufacturing year drives prices up as the car gets newer.
         </p>
       </section>
     </main>
